@@ -38,6 +38,11 @@ for arch in (['arm64', 'arm', 'amd64'] if a.arch == 'all' else [a.arch]):
                        stderr=subprocess.STDOUT, check=True)
         run([a.go, 'build', '-buildmode=c-shared', '-o', out / 'libanswer.so',
              ROOT / 'tests/shared/main.go'], stdout=log, stderr=subprocess.STDOUT)
+        if arch == 'arm':
+            # Exercise the large-text trampoline path with the small issue #1 fixture.
+            run([a.go, 'build', '-buildmode=c-shared', '-ldflags=-debugtramp=2',
+                 '-o', out / 'libanswer-tramp.so', ROOT / 'tests/shared/main.go'],
+                stdout=log, stderr=subprocess.STDOUT)
         run([a.go, 'build', '-buildmode=c-archive', '-o', out / 'libarchive.a',
              ROOT / 'tests/shared/main.go'], stdout=log, stderr=subprocess.STDOUT)
         run(['python3', ROOT / 'scripts/cc.py', '--arch', arch,

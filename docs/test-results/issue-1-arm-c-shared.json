@@ -1,0 +1,127 @@
+{
+  "issue": "https://github.com/openharmony-command-package/go-patch/issues/1",
+  "scope": "Issue regression: SDK cross-builds and signed execution on three full-system OpenHarmony phone images.",
+  "completed_utc": "2026-11-30T14:53:01+00:00",
+  "go": "go1.27.3",
+  "host": "darwin/arm64",
+  "sdk": "26.0.0.105",
+  "patch_sha256": "35eb154bfb544f121f1b7ee9af22c494fc1771986f96cd6b30177485da51f688",
+  "linker_sha256": "25c8d2223c7a360f29a22b06c9644da3b4e60a53e48f453bceb499ed32ea5bbb",
+  "bootstrap": "v1.27.3/go1.27.3.darwin-arm64.tar.gz",
+  "source_files_verified_against_fresh_patch": 190,
+  "arm_guest_setup": "The initial HDC receive of libcrypto timed out. The passing run used the same image and a signer linked to libcrypto extracted from its system.img.",
+  "reproduction": {
+    "toolchain": "v1.27.3/go1.27.3.darwin-arm64.tar.gz",
+    "archive_sha256": "32d5f7e432490cd2ffef780546f2b75b4513534c00a430673442a591eb53be0f",
+    "target": "GOOS=openharmony GOARCH=arm GOARM=7 CGO_ENABLED=1",
+    "command": "go build -buildmode=c-shared -ldflags=-debugtramp=2 -o libanswer-tramp.so tests/shared/main.go",
+    "released_toolchain": "ld.lld rejected R_ARM_REL32 against __tls_get_addr",
+    "released_toolchain_log_sha256": "df610fda193776598f7d803632927922e96b4128cacdd46d8df2298ca24abe0a",
+    "patched_toolchain": "pass",
+    "released_go_object_resolver_relocations": [
+      "R_ARM_REL32"
+    ],
+    "patched_go_object_resolver_relocations": [
+      "R_ARM_CALL",
+      "R_ARM_CALL"
+    ],
+    "patched_arm_c_archive_resolver_relocations": [
+      "R_ARM_CALL",
+      "R_ARM_CALL"
+    ],
+    "patched_arm_c_shared_resolver_relocations": [
+      "R_ARM_JUMP_SLOT"
+    ]
+  },
+  "qemu_release": "https://github.com/harmony-contrib/ohos-qemu/releases/tag/v20261117",
+  "hapsigner_revision": "f5f158687ccbaafb683662f62cc6da77ec3c80ee",
+  "targets": [
+    {
+      "goarch": "arm",
+      "image": "openharmony-qemu-armv7a-armv7a_virt-phone.tar.gz",
+      "image_sha256": "f9a47fd50d9d9df76ea98aba7ed213614e50c412bfd53c89e33693c141995eb9",
+      "system": "OpenHarmony 7.0.0.39",
+      "uname": "Linux localhost 6.6.101 #1 SMP Thu Oct 29 17:33:25 UTC 2026 armv7l Toybox",
+      "acceleration": "tcg",
+      "result": "pass",
+      "libraries_loaded": [
+        "libanswer.so",
+        "libanswer-tramp.so"
+      ],
+      "markers": [
+        "GO_OHOS_SMOKE_OK arm",
+        "GO_OHOS_SMOKE_OK arm",
+        "GO_OHOS_DLOPEN_OK",
+        "GO_OHOS_DLOPEN_OK",
+        "GO_OHOS_CARCHIVE_OK"
+      ],
+      "signed_files": 6,
+      "runtime_log_sha256": "c9ec8f7a771cea327d12f38a01268e1a2803aabffdf3bb6da170123330f79d68",
+      "input_sha256": {
+        "smoke-pure": "171d69cf041297be1ff4d32570d95cb8fe06c398041f34efd0a117c900de0fbb",
+        "smoke": "46ef35c9714382d3fc9095837309435b0ac52d620baf2c032882095ff9658ee1",
+        "loader": "34e298dd002b6eaa45cd5589c41e7d28aa27c235b77a5e372279238dec06f73c",
+        "archive-loader": "66d4e0a1c4aa57a32e93462965a30b7f1a810b7b4032c864a5255f11248041b9",
+        "libanswer.so": "8651b2257834bc50e2b938ea9427a7358cd93387c16c8d58db51fce77104c548",
+        "libanswer-tramp.so": "9af5985ebdb648c8458102ed9234b54a6a81385d6d81b996795dc25bc3cd5890"
+      },
+      "signer_sha256": "6601261cc10e5873678ab25810b778731d2f039939e0d260ff49f7c90f3c90d8"
+    },
+    {
+      "goarch": "arm64",
+      "image": "openharmony-qemu-arm64-arm64_virt-phone.tar.gz",
+      "image_sha256": "15fc2ce08fd2a8f1fc370de9c6e916f003f8db2e9a5346ddc882be5c74e5664c",
+      "system": "OpenHarmony 7.0.0.39",
+      "uname": "Linux localhost 6.6.101 #1 SMP PREEMPT Thu Nov  5 13:40:00 UTC 2026 aarch64 Toybox",
+      "acceleration": "hvf",
+      "result": "pass",
+      "libraries_loaded": [
+        "libanswer.so"
+      ],
+      "markers": [
+        "GO_OHOS_SMOKE_OK arm64",
+        "GO_OHOS_SMOKE_OK arm64",
+        "GO_OHOS_DLOPEN_OK",
+        "GO_OHOS_CARCHIVE_OK"
+      ],
+      "signed_files": 5,
+      "runtime_log_sha256": "f103ce403797bc9ae172d76b8ac4566e6d6e402a9b4926113158cf77dad74ed1",
+      "input_sha256": {
+        "smoke-pure": "2e20d8c0d257223091e1f7f28786c1b5ec5d810594a9861869727c2f593576b6",
+        "smoke": "7c165a2d14f040d420c46e9b82b99e742c7dbc73cfcff657902737e7e3111c2f",
+        "loader": "bdfa957f87593ad6eb2331bfc722131a25d3cb139c27e215bbe90590e8db93ac",
+        "archive-loader": "3c4a90dafaaeddeef98248643339bc283d157e4ff5c1c5d8060938ecd04c0dc9",
+        "libanswer.so": "1aadeadbcb11d1d9a1af317ba09529bf7bd3257e6b930e1172f6357bd3ef198b"
+      },
+      "signer_sha256": "e7c46389daf4a828bc34e603b5ab25e4ca8cdfc9d09478175190993b4ef9421a"
+    },
+    {
+      "goarch": "amd64",
+      "image": "openharmony-qemu-x86_64-x86_64_virt-phone.tar.gz",
+      "image_sha256": "bc15b6a3976bd91547d0aa3e895ffe98798e4699bdbfcce3cd08d3761f337dd4",
+      "system": "OpenHarmony 7.0.0.39",
+      "uname": "Linux localhost 6.6.101 #1 SMP PREEMPT_DYNAMIC Sun Nov  1 08:07:37 UTC 2026 x86_64 Toybox",
+      "acceleration": "tcg",
+      "result": "pass",
+      "libraries_loaded": [
+        "libanswer.so"
+      ],
+      "markers": [
+        "GO_OHOS_SMOKE_OK amd64",
+        "GO_OHOS_SMOKE_OK amd64",
+        "GO_OHOS_DLOPEN_OK",
+        "GO_OHOS_CARCHIVE_OK"
+      ],
+      "signed_files": 5,
+      "runtime_log_sha256": "6f9d4d8913bfd51085107d388443c97f711599db39b0c36ce59ae08b53f7e231",
+      "input_sha256": {
+        "smoke-pure": "32ce85d5f6166c4560010c11a1f876f122902e8e4984825373a2db4e3e515cef",
+        "smoke": "efff37d1f12a5f457d71707abbc5ffa0e5d88e44dd9215b909efaf601dcf3956",
+        "loader": "d368fa8fd07422d5a26523b424e78b479cafcdfed7017d4c3b3c73071cec410d",
+        "archive-loader": "4eda97bac0ea922afa0242c08e3165dabf1c5953fa11644a83f90654e30c86de",
+        "libanswer.so": "876f0655e3f82537f5f1b7b7645f91f60c842de0a3ae2a6cd7f53fb54cd19d46"
+      },
+      "signer_sha256": "f76f978b8f7b39b5463f58bc19fe6d7cc3adff92042c91348831a4cdf9178965"
+    }
+  ]
+}
