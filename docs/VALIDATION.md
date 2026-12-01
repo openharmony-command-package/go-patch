@@ -1,9 +1,21 @@
 # Go OHOS 验证结果
 
-本轮验证基线为 Go 1.27.3、ABI revision 2。修正版 C20 补丁 SHA256：
+## Issue #1 · ARMv7 c-shared 外部链接
+
+Go 1.27.3 的 Darwin/arm64 发布包在 ARMv7 长跳转路径上会对 `__tls_get_addr`
+产生 `R_ARM_REL32`。用 `-ldflags=-debugtramp=2` 可在现有的小型 cgo 共享库上复现。
+修复后，`go.o` 的两处调用均保留 `R_ARM_CALL`，NDK 的 LLD 通过 PLT 完成链接。
+
+2026-11-30 使用 SDK 26.0.0.105 构建，在官方 QEMU `v20261117` 的 ARMv7、
+ARM64、x86_64 三个 phone 镜像内签名并运行。三者的纯 Go、cgo、四个 C 线程
+通过 `dlopen` 回调 Go、`c-archive` 回调均通过。ARMv7 额外加载并运行了强制
+长跳转版本。镜像、工具、产物与运行日志的 SHA256 见[专项报告](test-results/issue-1-arm-c-shared.json)。
+
+## C20 发布基线
+
+C20 的验证基线为 Go 1.27.3、ABI revision 2。修正版 C20 补丁 SHA256：
 `cb9c9199b60e78fcb052526b86dcb657c11b07e4dbd3d13b757ddfa583cb8d69`。
-主工作树和本地产物已同步 C20；旧 C19 输入及二进制保存在本地历史目录，
-对应报告仅作历史，不计入当前验收。
+下表为该补丁的完整套件结果。
 
 | C20 项目 | ARM64 | ARMv7 | x64 |
 |---|---|---|---|

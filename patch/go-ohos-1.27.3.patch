@@ -2557,7 +2557,7 @@ index 918c6c12..6e8d7490 100644
  		if siz == 4 {
  			if ldr.SymType(r.Xsym) == sym.SDYNIMPORT {
 diff --git a/src/cmd/link/internal/arm/asm.go b/src/cmd/link/internal/arm/asm.go
-index 248ec648..1fced497 100644
+index 248ec648..c600b828 100644
 --- a/src/cmd/link/internal/arm/asm.go
 +++ b/src/cmd/link/internal/arm/asm.go
 @@ -293,6 +293,8 @@ func elfreloc1(ctxt *ld.Link, out *ld.OutBuf, ldr *loader.Loader, s loader.Sym,
@@ -2569,6 +2569,20 @@ index 248ec648..1fced497 100644
  	case objabi.R_GOTPCREL:
  		if siz == 4 {
  			out.Write32(uint32(elf.R_ARM_GOT_PREL) | uint32(elfsym)<<8)
+@@ -365,6 +367,13 @@ func trampoline(ctxt *ld.Link, ldr *loader.Loader, ri int, rs, s loader.Sym) {
+ 		// The PLT may be too far. Insert a trampoline for them.
+ 		fallthrough
+ 	case objabi.R_CALLARM:
++		// Let the external linker reach undefined symbols such as __tls_get_addr
++		// via the PLT. A Go PIC trampoline would emit R_ARM_REL32 against
++		// the symbol. A branch immediate of -2 cancels the ARM PC bias of
++		// 8 bytes, so the call targets the symbol entry without an addend.
++		if ctxt.IsExternal() && ldr.SymType(rs) == sym.SUNDEFEXT && signext24(r.Add()) == -2 {
++			return
++		}
+ 		var t int64
+ 		// ldr.SymValue(rs) == 0 indicates a cross-package jump to a function that is not yet
+ 		// laid out. Conservatively use a trampoline. This should be rare, as we lay out packages
 diff --git a/src/cmd/link/internal/arm64/asm.go b/src/cmd/link/internal/arm64/asm.go
 index 9864788e..ecc84cac 100644
 --- a/src/cmd/link/internal/arm64/asm.go

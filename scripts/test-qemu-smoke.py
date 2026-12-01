@@ -16,7 +16,10 @@ a = p.parse_args()
 arch = {'arm64': 'arm64', 'armv7a': 'arm', 'x86_64': 'amd64'}[a.arch]
 source = a.input or ROOT / '.work/smoke' / arch
 payload = ROOT / '.work/smoke' / (arch + '-runtime.tar.gz')
-files = ['smoke', 'smoke-pure', 'libanswer.so', 'loader', 'archive-loader']
+libraries = ['libanswer.so']
+if arch == 'arm':
+    libraries.append('libanswer-tramp.so')
+files = ['smoke', 'smoke-pure', 'loader', 'archive-loader', *libraries]
 with tarfile.open(payload, 'w:gz', format=tarfile.GNU_FORMAT) as t:
     for name in files:
         t.add(source / name, arcname=name)
@@ -38,12 +41,16 @@ done
 chmod 755 smoke smoke-pure loader archive-loader
 ./smoke-pure
 ./smoke
-./loader ./libanswer.so
+for lib in {' '.join(libraries)}; do
+ ./loader "./$lib"
+done
 ./archive-loader
 '''
 started = time.time()
 output = call('shell', script, '--timeout', 1200)
-for marker in ['GO_OHOS_SMOKE_OK', 'GO_OHOS_DLOPEN_OK', 'GO_OHOS_CARCHIVE_OK']:
+if output.splitlines().count('GO_OHOS_DLOPEN_OK') != len(libraries):
+    raise SystemExit('missing dlopen regression result')
+for marker in ['GO_OHOS_SMOKE_OK', 'GO_OHOS_CARCHIVE_OK']:
     if marker not in output:
         raise SystemExit('missing runtime regression marker: ' + marker)
 log = source / 'qemu-runtime.log'
